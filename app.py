@@ -37,6 +37,8 @@ import time
 
 import random
 
+import concurrent.futures
+
 
 
 app = Flask(__name__)
@@ -435,6 +437,8 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
 
 
 
+    # Gemini attempts
+
     try:
 
 
@@ -476,11 +480,11 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
 
                     f.write(img_bytes if isinstance(img_bytes, (bytes, bytearray)) else base64.b64decode(img_bytes))
 
+                print(f"Successfully saved Gemini image to {out_path}")
                 return out_path
 
-        except Exception:
-
-            pass
+        except Exception as e:
+            print(f"Gemini Imagen method 1 failed: {e}")
 
 
 
@@ -507,15 +511,14 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
 
                     f.write(base64.b64decode(data))
 
+                print(f"Successfully saved Gemini image (method 2) to {out_path}")
                 return out_path
 
-        except Exception:
+        except Exception as e:
+            print(f"Gemini Imagen method 2 failed: {e}")
 
-            pass
-
-    except Exception:
-
-        pass
+    except Exception as e:
+        print(f"All Gemini attempts failed: {e}")
 
 
 
@@ -540,126 +543,84 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
 
 
 
+    # Try Pollinations as fallback with better error handling
     try:
-
-
+        print(f"Trying Pollinations with prompt: {prompt[:100]}...")
         if seed is None:
-
             seed = int(time.time() * 1000) % 2_000_000_000
-
-        url = f"https://image.pollinations.ai/prompt/{quote_plus(prompt or 'modern presentation background')}?width=1280&height=720&seed={seed}"
-
         headers = {"User-Agent": "Mozilla/5.0"}
-
-        for _ in range(2):
-
-            r = requests.get(url, headers=headers, timeout=30, allow_redirects=True)
-
-            path = save_if_image(r)
-
-            if path:
-
-                return path
-
-            time.sleep(0.4)
-
+        url = f"https://image.pollinations.ai/prompt/{quote_plus(prompt or 'modern presentation background')}?width=1280&height=720&seed={seed}"
+        
+        for attempt in range(3):
+            try:
+                print(f"Pollinations attempt {attempt + 1}...")
+                resp = requests.get(url, headers=headers, timeout=(5, 10), allow_redirects=True)
+                if resp.status_code == 200:
+                    path = save_if_image(resp)
+                    if path:
+                        print(f"Successfully got image from Pollinations: {path}")
+                        return path
+                    else:
+                        print("Pollinations returned invalid image")
+                else:
+                    print(f"Pollinations returned status {resp.status_code}")
+            except Exception as e:
+                print(f"Pollinations attempt {attempt + 1} failed: {e}")
+            time.sleep(0.5)
     except Exception as e:
-
-        print(f"Pollinations fetch error: {e}")
-
-
-
-
-    try:
-
-        keywords = quote_plus((prompt or 'abstract').split(':')[0])
-
-        unsplash_url = f"https://source.unsplash.com/random/1280x720/?{keywords}"
-
-        r = requests.get(unsplash_url, timeout=30, allow_redirects=True, headers={"User-Agent": "Mozilla/5.0"})
-
-        path = save_if_image(r)
-
-        if path:
-
-            return path
-
-    except Exception as e:
-
-        print(f"Unsplash fetch error: {e}")
+        print(f"All Pollinations attempts failed: {e}")
 
 
 
 
-    try:
+    # Last resort: generate a better placeholder locally
 
-        keywords = quote_plus((prompt or 'abstract').split(':')[0])
-
-        seed_q = seed if seed is not None else random.randint(1, 10_000_000)
-
-        lf_url = f"https://loremflickr.com/1280/720/{keywords}?lock={seed_q}"
-
-        r = requests.get(lf_url, timeout=30, allow_redirects=True)
-
-        path = save_if_image(r)
-
-        if path:
-
-            return path
-
-    except Exception as e:
-
-        print(f"LoremFlickr fetch error: {e}")
-
-
-
-
-    try:
-
-        ps_url = f"https://picsum.photos/seed/{random.randint(1, 10_000_000)}/1280/720"
-
-        r = requests.get(ps_url, timeout=30, allow_redirects=True)
-
-        path = save_if_image(r)
-
-        if path:
-
-            return path
-
-    except Exception as e:
-
-        print(f"Picsum fetch error: {e}")
-
-
-
-
-    img = Image.new('RGB', (1280, 720), color=(240, 242, 245))
+    img = Image.new('RGB', (1280, 720), color=(248, 249, 250))
 
     draw = ImageDraw.Draw(img)
-
-
-    draw.rectangle([(0, 0), (1280, 120)], fill=(0, 102, 204))
-
-    draw.rectangle([(0, 120), (1280, 140)], fill=(255, 206, 84))
-
-
-    text = (prompt or 'AI Image').strip()[:120]
-
+    
+    # Create a modern gradient background
+    for y in range(720):
+        color_ratio = y / 720
+        r = int(240 + (255 - 240) * color_ratio)
+        g = int(242 + (250 - 242) * color_ratio)
+        b = int(245 + (255 - 245) * color_ratio)
+        draw.line([(0, y), (1280, y)], fill=(r, g, b))
+    
+    # Add subtle geometric elements
+    draw.ellipse([100, 100, 300, 300], fill=(255, 255, 255, 30), outline=(200, 200, 200, 100))
+    draw.ellipse([980, 400, 1180, 600], fill=(255, 255, 255, 20), outline=(200, 200, 200, 80))
+    
+    # Add a modern header bar
+    draw.rectangle([(0, 0), (1280, 80)], fill=(52, 58, 64))
+    draw.rectangle([(0, 80), (1280, 90)], fill=(108, 117, 125))
+    
+    # Add centered content area
+    content_text = (prompt or 'AI Generated Image').strip()[:60]
     try:
-
-        font = ImageFont.truetype("DejaVuSans.ttf", 54)
-
+        font = ImageFont.truetype("DejaVuSans.ttf", 48)
+        small_font = ImageFont.truetype("DejaVuSans.ttf", 24)
     except Exception:
-
         font = ImageFont.load_default()
-
-    bbox = draw.textbbox((0, 0), text, font=font)
-
+        small_font = ImageFont.load_default()
+    
+    # Main title
+    bbox = draw.textbbox((0, 0), content_text, font=font)
     w = bbox[2] - bbox[0]
-
     h = bbox[3] - bbox[1]
-
-    draw.text(((1280 - w) / 2, (120 + (720 - 160 - h) / 2)), text, fill=(33, 37, 41), font=font)
+    draw.text(((1280 - w) / 2, 200), content_text, fill=(52, 58, 64), font=font)
+    
+    # Subtitle
+    subtitle = "AI Generated Visual"
+    bbox_sub = draw.textbbox((0, 0), subtitle, font=small_font)
+    w_sub = bbox_sub[2] - bbox_sub[0]
+    draw.text(((1280 - w_sub) / 2, 280), subtitle, fill=(108, 117, 125), font=small_font)
+    
+    # Add some decorative elements
+    for i in range(5):
+        x = 200 + i * 200
+        y = 400 + i * 20
+        draw.ellipse([x-10, y-10, x+10, y+10], fill=(108, 117, 125, 100))
 
     img.save(out_path)
 
@@ -681,9 +642,21 @@ def create_title_slide(prs, topic, template_key, colors):
 
     bg_seed = deterministic_seed_from_text(topic + "_title")
 
+    # Create a more relevant background image prompt
+    user_topic = presentation_data.get('user_topic', topic)
+    
+    bg_prompt_parts = [
+        f"Professional presentation background for: {user_topic}",
+        "modern, clean, business style",
+        "subtle gradient or abstract design",
+        "high-quality, professional appearance"
+    ]
+    
+    bg_prompt = " | ".join(bg_prompt_parts)
+
     bg_path = generate_ai_image_to_path(
 
-        f"{topic}, modern professional presentation background, soft gradient, bokeh, photo-realistic, minimal clutter",
+        bg_prompt,
 
         app.config['UPLOAD_FOLDER'], seed=bg_seed
 
@@ -1002,7 +975,31 @@ def start_presentation():
     
 
 
-    presentation_data['topic'] = topic
+    # Save user topic
+    presentation_data['user_topic'] = topic
+
+    # Generate AI title from topic (fallback to topic itself)
+    ai_title = (topic or '').strip()
+    try:
+        title_prompt = f"""
+        Kullanıcı bir sunum isteği giriyor.
+        Konu: {topic}
+
+        Görev: Konuyu temsil eden profesyonel, kısa, etkileyici bir sunum başlığı üret.
+        Kurallar:
+        - 3-8 kelime
+        - Nokta yok, tırnak yok
+        - Yalnızca başlığı döndür
+        """
+        resp = model.generate_content(title_prompt)
+        proposed = (resp.text or '').strip()
+        if proposed:
+            ai_title = proposed.split('\n')[0].strip().strip('"').strip("'")
+    except Exception:
+        pass
+
+    presentation_data['title'] = ai_title
+    presentation_data['topic'] = ai_title
 
     presentation_data['template'] = template
 
@@ -1016,7 +1013,7 @@ def start_presentation():
 
     
     
-    return jsonify({'message': 'Sunum başlatıldı', 'topic': topic, 'template': template})
+    return jsonify({'message': 'Sunum başlatıldı', 'topic': ai_title, 'template': template})
 
 
 
@@ -1322,13 +1319,25 @@ def generate_slides():
 
         if not images_list and presentation_data.get('auto_ai_images'):
 
+            # Create a more relevant fallback image
+            user_topic = presentation_data.get('user_topic', presentation_data['topic'])
+            
+            fallback_prompt_parts = [
+                f"Professional presentation image for: {user_topic}",
+                "modern, clean, business presentation style",
+                "high-quality, professional appearance",
+                "relevant to the presentation topic"
+            ]
+            
+            fallback_prompt = " | ".join(fallback_prompt_parts)
+
             ai_img_path = generate_ai_image_to_path(
 
-                f"{presentation_data['topic']} için modern, profesyonel bir sunum görseli, high-quality, photo-realistic",
+                fallback_prompt,
 
                 app.config['UPLOAD_FOLDER'],
 
-                seed=deterministic_seed_from_text(presentation_data['topic'] + "_fallback")
+                seed=deterministic_seed_from_text(f"{user_topic}_fallback")
 
             )
 
@@ -1352,15 +1361,35 @@ def generate_slides():
 
             if not imgs:
 
-                base_prompt = f"{slide_data.get('title', presentation_data['topic'])}: {slide_data.get('content', '')[:200]}"
+                # Create a more contextual and relevant image prompt
+                slide_title = slide_data.get('title', presentation_data['topic'])
+                slide_content = slide_data.get('content', '')
+                presentation_topic = presentation_data.get('user_topic', presentation_data['topic'])
+                
+                # Build a rich, contextual prompt for the image
+                image_prompt_parts = [
+                    f"Presentation about: {presentation_topic}",
+                    f"Slide title: {slide_title}",
+                    f"Slide content: {slide_content[:150]}",
+                ]
+                
+                # Add visual style guidance
+                image_prompt_parts.extend([
+                    "professional business presentation style",
+                    "clean, modern, high-quality",
+                    "relevant to the content",
+                    "suitable for corporate or educational use"
+                ])
+                
+                base_prompt = " | ".join(image_prompt_parts)
 
                 ai_img_path = generate_ai_image_to_path(
 
-                    base_prompt + ", modern, professional, photo-realistic, clean composition",
+                    base_prompt,
 
                     app.config['UPLOAD_FOLDER'],
 
-                    seed=deterministic_seed_from_text(base_prompt)
+                    seed=deterministic_seed_from_text(f"{slide_title}_{presentation_topic}")
 
                 )
 

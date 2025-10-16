@@ -343,18 +343,12 @@ function generateSlides() {
 function showSlidesPreview(slides) {
     const slidesPreview = document.getElementById('slidesPreview');
     slidesPreview.style.display = 'block';
-    slidesPreview.innerHTML = '<h3>ur cooked slides:</h3>';
-    
-    slides.forEach((slide, index) => {
-        const slideItem = document.createElement('div');
-        slideItem.className = 'slide-item';
-        slideItem.innerHTML = `
-            <h4>slide ${index + 1}: ${slide.title}</h4>
-            <p>${slide.content}</p>
-            <small><strong>pic usage:</strong> ${slide.image_usage}</small>
-        `;
-        slidesPreview.appendChild(slideItem);
-    });
+    slidesPreview.innerHTML = `
+        <div style="text-align: center; padding: 20px;">
+            <h3 style="color: #4ecdc4; margin-bottom: 15px;">✅ Sunum Hazır!</h3>
+            <p style="color: #ccc; margin-bottom: 20px;">${slides.length} slayt oluşturuldu</p>
+        </div>
+    `;
 }
 
 function generateAIImage() {

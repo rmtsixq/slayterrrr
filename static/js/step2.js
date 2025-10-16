@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const uploadArea = document.getElementById('uploadArea');
     const imagePreview = document.getElementById('imagePreview');
     const backBtn = document.getElementById('backBtn');
-    const skipBtn = document.getElementById('skipBtn');
     const nextBtn = document.getElementById('nextBtn');
     const loadingOverlay = document.getElementById('loadingOverlay');
 
@@ -19,10 +18,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     backBtn.addEventListener('click', () => {
         window.location.href = '/';
-    });
-
-    skipBtn.addEventListener('click', () => {
-        window.location.href = '/step3';
     });
 
     nextBtn.addEventListener('click', () => {

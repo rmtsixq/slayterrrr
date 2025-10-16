@@ -2,7 +2,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     const backBtn = document.getElementById('backBtn');
     const generateSlidesBtn = document.getElementById('generateSlidesBtn');
-    const generateImageBtn = document.getElementById('generateImageBtn');
     const createPowerPointBtn = document.getElementById('createPowerPointBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const newPresentationBtn = document.getElementById('newPresentationBtn');
@@ -13,7 +12,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     generateSlidesBtn.addEventListener('click', generateSlides);
-    generateImageBtn.addEventListener('click', generateAIImage);
     createPowerPointBtn.addEventListener('click', createPowerPoint);
     downloadBtn.addEventListener('click', downloadPresentation);
     newPresentationBtn.addEventListener('click', resetPresentation);
@@ -44,16 +42,13 @@ function generateSlides() {
         
         if (data.download_url) {
             showDownloadButtons(data);
-            
-            
+            // Auto-download after 1 second
             setTimeout(() => {
-                if (data.view_url) {
-                    window.open(data.view_url, '_blank');
-                }
-            }, 2000);
+                downloadPresentation(data.download_url);
+            }, 1000);
         }
         
-        showNotification('slides cooked successfully! viewer açılıyor...', 'success');
+        showNotification('slides cooked successfully! downloading...', 'success');
     })
     .catch(error => {
         showLoading(false);
@@ -66,18 +61,12 @@ function generateSlides() {
 function showSlidesPreview(slides) {
     const slidesPreview = document.getElementById('slidesPreview');
     slidesPreview.style.display = 'block';
-    slidesPreview.innerHTML = '<h3>ur cooked slides:</h3>';
-    
-    slides.forEach((slide, index) => {
-        const slideItem = document.createElement('div');
-        slideItem.className = 'slide-item';
-        slideItem.innerHTML = `
-            <h4>slide ${index + 1}: ${slide.title}</h4>
-            <p>${slide.content}</p>
-            <small><strong>pic usage:</strong> ${slide.image_usage}</small>
-        `;
-        slidesPreview.appendChild(slideItem);
-    });
+    slidesPreview.innerHTML = `
+        <div style="text-align: center; padding: 20px;">
+            <h3 style="color: #4ecdc4; margin-bottom: 15px;">✅ Sunum Hazır!</h3>
+            <p style="color: #ccc; margin-bottom: 20px;">${slides.length} slayt oluşturuldu</p>
+        </div>
+    `;
 }
 
 function showDownloadButtons(data) {
@@ -93,14 +82,10 @@ function showDownloadButtons(data) {
     
     buttonContainer.innerHTML = `
         <h3 style="color: #ff6b6b; margin-bottom: 15px;">🎯 Sunumun Hazır!</h3>
-        <p style="color: #ccc; margin-bottom: 15px;">✨ Viewer otomatik açılacak...</p>
+        <p style="color: #ccc; margin-bottom: 15px;">✨ Otomatik indiriliyor...</p>
         <button onclick="downloadPresentation('${data.download_url}')" 
                 style="background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: white; border: none; padding: 15px 30px; border-radius: 25px; font-size: 16px; cursor: pointer; margin: 10px; transition: all 0.3s ease;">
             📥 Sunumu İndir
-        </button>
-        <button onclick="viewPresentation('${data.view_url}')" 
-                style="background: linear-gradient(45deg, #4ecdc4, #44a08d); color: white; border: none; padding: 15px 30px; border-radius: 25px; font-size: 16px; cursor: pointer; margin: 10px; transition: all 0.3s ease;">
-            👀 Sunumu Görüntüle
         </button>
     `;
     
@@ -109,58 +94,16 @@ function showDownloadButtons(data) {
 }
 
 function downloadPresentation(url) {
-    window.open(url, '_blank');
-}
-
-function viewPresentation(url) {
-    window.open(url, '_blank');
-}
-
-function generateAIImage() {
-    const prompt = document.getElementById('aiImagePrompt').value.trim();
-    
-    if (!prompt) {
-        showNotification('bro u gotta describe what u want fr', 'error');
-        return;
+    if (url) {
+        window.open(url, '_blank');
+    } else if (window.downloadUrl) {
+        window.open(window.downloadUrl, '_blank');
     }
-    
-    showLoading(true);
-    
-    fetch('/api/generate-ai-image', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ prompt: prompt })
-    })
-    .then(response => response.json())
-    .then(data => {
-        showLoading(false);
-        
-        if (data.error) {
-            showNotification(data.error, 'error');
-            return;
-        }
-        
-        showNotification('ai image description cooked!', 'success');
-        
-        const descriptionDiv = document.createElement('div');
-        descriptionDiv.className = 'ai-image-result';
-        descriptionDiv.innerHTML = `
-            <h4>ai image description:</h4>
-            <p>${data.description}</p>
-            <small>${data.note}</small>
-        `;
-        
-        document.getElementById('aiImagePrompt').value = '';
-        document.querySelector('.ai-image-form').appendChild(descriptionDiv);
-    })
-    .catch(error => {
-        showLoading(false);
-        console.error('Error:', error);
-        showNotification('ai image generation failed bro', 'error');
-    });
 }
+
+// viewPresentation function removed - direct download only
+
+// image generator removed
 
 function createPowerPoint() {
     showLoading(true);
@@ -189,13 +132,6 @@ function createPowerPoint() {
         console.error('Error:', error);
         showNotification('powerpoint generation failed bro', 'error');
     });
-}
-
-function downloadPresentation() {
-    if (window.downloadUrl) {
-        window.open(window.downloadUrl, '_blank');
-    }
-    successModal.classList.remove('active');
 }
 
 function resetPresentation() {
