@@ -648,8 +648,10 @@ def create_title_slide(prs, topic, template_key, colors):
     bg_prompt_parts = [
         f"Professional presentation background for: {user_topic}",
         "modern, clean, business style",
-        "subtle gradient or abstract design",
-        "high-quality, professional appearance"
+        "dark gradient or colorful abstract design",
+        "minimal white, use dark blues, grays, or subtle colors",
+        "high-quality, professional appearance",
+        "suitable for text overlay"
     ]
     
     bg_prompt = " | ".join(bg_prompt_parts)
@@ -982,14 +984,16 @@ def start_presentation():
     ai_title = (topic or '').strip()
     try:
         title_prompt = f"""
-        Kullanıcı bir sunum isteği giriyor.
-        Konu: {topic}
+        User is requesting a presentation.
+        Topic: {topic}
 
-        Görev: Konuyu temsil eden profesyonel, kısa, etkileyici bir sunum başlığı üret.
-        Kurallar:
-        - 3-8 kelime
-        - Nokta yok, tırnak yok
-        - Yalnızca başlığı döndür
+        Task: Generate a professional, short, compelling presentation title.
+        Rules:
+        - 3-8 words
+        - No periods, no quotes
+        - Return only the title
+        - Use English language
+        - Make it engaging and professional
         """
         resp = model.generate_content(title_prompt)
         proposed = (resp.text or '').strip()
@@ -1378,7 +1382,9 @@ def generate_slides():
                     "professional business presentation style",
                     "clean, modern, high-quality",
                     "relevant to the content",
-                    "suitable for corporate or educational use"
+                    "suitable for corporate or educational use",
+                    "avoid too much white background",
+                    "use colors, gradients, or interesting backgrounds"
                 ])
                 
                 base_prompt = " | ".join(image_prompt_parts)
