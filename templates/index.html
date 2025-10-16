@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>what you want bro</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        
+        <header class="header">
+            <div class="header-content">
+                <h1>what you want bro</h1>
+                <p>mamiiiiii ai slayt</p>
+            </div>
+        </header>
+
+        
+        <main class="main-content">
+            
+            <div id="step1" class="step active">
+                <div class="step-content">
+                    <div class="input-group">
+                        <textarea id="topicInput" placeholder="for example 67 vs 41 yoooo ts a crazy idea ngl "></textarea>
+                    </div>
+                    <button id="nextBtn1" class="btn btn-primary">
+                        next step no cap
+                    </button>
+                </div>
+            </div>
+
+            
+            <div id="step2" class="step">
+                <div class="step-content">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <h3>pocisentara</h3>
+                            <p>or <span class="upload-link">foto ekle lutfen lutfen </span></p>
+                            <input type="file" id="imageInput" multiple accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                    
+                    <div id="imagePreview" class="image-preview"></div>
+                    
+                    <div class="step-actions">
+                        <button id="backBtn2" class="btn btn-secondary">
+                            back
+                        </button>
+                        <button id="nextBtn2" class="btn btn-primary" disabled>
+                            devam bichhhh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="step3" class="step">
+                <div class="step-content">
+                    <div id="imageDescriptions" class="image-descriptions"></div>
+                    
+                    <div class="step-actions">
+                        <button id="backBtn3" class="btn btn-secondary">
+                            back
+                        </button>
+                        <button id="nextBtn3" class="btn btn-primary" disabled>
+                            devamke
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="step4" class="step">
+                <div class="step-content">
+                    <div class="ai-options">
+                        <div class="option-card">
+                            <h3>ai ile slayt yaparken</h3>
+                            <p>genco </p>
+                            <button id="generateSlidesBtn" class="btn btn-primary">
+                                cook the slides
+                            </button>
+                        </div>
+                        
+                        <div class="option-card">
+                            <h3>image generator</h3>
+                            <p>abi yapay zekaya foto yaptirma seyside kullanma bence kendi fotonu yukle token bitiyor</p>
+                            <div class="ai-image-form">
+                                <input type="text" id="aiImagePrompt" placeholder="mamii">
+                                <button id="generateImageBtn" class="btn btn-secondary">
+                                    make ts
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="generationProgress" class="progress-container" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <p class="progress-text">yapiyor suan</p>
+                    </div>
+                    
+                    <div id="slidesPreview" class="slides-preview" style="display: none;"></div>
+                    
+                    <div class="step-actions">
+                        <button id="backBtn4" class="btn btn-secondary">
+                            back
+                        </button>
+                        <button id="createPowerPointBtn" class="btn btn-success" style="display: none;">
+                            indir genco
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <p>ai working...</p>
+            </div>
+        </div>
+
+        
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>bitti vro</h2>
+                </div>
+                <div class="modal-body">
+                    <p>ur slides are absouluetely finishedd</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="downloadBtn" class="btn btn-primary">indir</button>
+                    <button id="newPresentationBtn" class="btn btn-secondary">bitanedaha yapma tusuda bence yeter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

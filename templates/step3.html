@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>what you want bro</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        
+        <header class="header">
+            <div class="header-content">
+                <h1>what you want bro</h1>
+                <p>AI ile slayt felan</p>
+            </div>
+        </header>
+
+        
+        <main class="main-content">
+            <div class="step-content">
+                <div id="imageDescriptions" class="image-descriptions"></div>
+                
+                <div class="step-actions">
+                    <button id="backBtn" class="btn btn-secondary">
+                        geri
+                    </button>
+                    <button id="nextBtn" class="btn btn-primary" disabled>
+                        devam bichhhh
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <p>yapiyor suan</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/step3.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slayt Görüntüleyici</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .viewer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .viewer-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .download-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .back-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .pptx-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .pptx-info h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .pptx-info p {
+            color: #ccc;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-container">
+        <div class="viewer-header">
+            <h1>🎯 Slayt Görüntüleyici</h1>
+            <p>AI ile oluşturulan sunumunuz hazır!</p>
+        </div>
+        
+        <div class="pptx-info">
+            <h3>📊 {{ filename }}</h3>
+            <p>✨ Gemini AI tarafından oluşturuldu</p>
+            <p>📅 <span id="currentDate"></span></p>
+        </div>
+        
+        <div style="text-align: center;">
+            <button class="download-btn" onclick="downloadPresentation()">
+                📥 Sunumu İndir
+            </button>
+            
+            <button class="back-btn" onclick="goBack()">
+                🔙 Geri Dön
+            </button>
+        </div>
+        
+        <div style="margin-top: 40px; text-align: center;">
+            <h3 style="color: #ff6b6b;">💡 Nasıl Görüntüleyebilirsin?</h3>
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px; margin: 20px 0;">
+                <p style="color: #ccc; margin: 10px 0;">1. 📥 Sunumu indir</p>
+                <p style="color: #ccc; margin: 10px 0;">2. 💻 PowerPoint ile aç</p>
+                <p style="color: #ccc; margin: 10px 0;">3. 🎬 Sunumunu izle!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleString('tr-TR');
+        
+        function downloadPresentation() {
+            window.location.href = `/api/download/{{ filename }}`;
+        }
+        
+        function goBack() {
+            window.location.href = '/';
+        }
+        
+        // Auto-download after 3 seconds
+        setTimeout(() => {
+            if (confirm('Sunumu otomatik olarak indirmek ister misin?')) {
+                downloadPresentation();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>what you want bro</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        
+        <header class="header">
+            <div class="header-content">
+                <h1>what you want bro</h1>
+                <p>AI ile slayt felan</p>
+            </div>
+        </header>
+
+        
+        <main class="main-content">
+            <div class="step-content">
+                <div class="ai-options">
+                    <div class="option-card">
+                        <h3>ai ile slayt yaparken</h3>
+                        <p>ai analyzes your pics and creates slides</p>
+                        <button id="generateSlidesBtn" class="btn btn-primary">
+                            genco
+                        </button>
+                    </div>
+                    
+                    <div class="option-card">
+                        <h3>image generator</h3>
+                        <p>need visuals? let AI create them</p>
+                        <div class="ai-image-form">
+                            <input type="text" id="aiImagePrompt" placeholder="describe what you want...">
+                            <button id="generateImageBtn" class="btn btn-secondary">
+                                make it
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="generationProgress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p class="progress-text">ai is generating your slides...</p>
+                </div>
+                
+                <div id="slidesPreview" class="slides-preview" style="display: none;"></div>
+                
+                <div class="step-actions">
+                    <button id="backBtn" class="btn btn-secondary">
+                        back
+                    </button>
+                    <button id="createPowerPointBtn" class="btn btn-success" style="display: none;">
+                        download
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <p>ai working...</p>
+            </div>
+        </div>
+
+        
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>slides ready</h2>
+                </div>
+                <div class="modal-body">
+                    <p>your slides are ready to download</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="downloadBtn" class="btn btn-primary">download</button>
+                    <button id="newPresentationBtn" class="btn btn-secondary">create another</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/step4.js') }}"></script>
+</body>
+</html>

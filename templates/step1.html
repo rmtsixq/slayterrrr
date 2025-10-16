@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>what you want bro🥀🥀🥀</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>what you want bro🥀🥀🥀</h1>
+                <p>AI ile slayt felan</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="step-content">
+                <div class="input-group">
+                    <textarea id="topicInput" placeholder="for example 67 vs 41 yoooo ts a crazy idea ngl"></textarea>
+                </div>
+                
+                <!-- Template Selection -->
+                <div class="template-selection">
+                    <h3>choose ur vibe bro 🎨</h3>
+                    <div class="template-grid">
+                        <div class="template-card" data-template="modern">
+                            <div class="template-preview modern-preview"></div>
+                            <h4>Modern Minimalist</h4>
+                            <p>clean & simple</p>
+                        </div>
+                        <div class="template-card" data-template="corporate">
+                            <div class="template-preview corporate-preview"></div>
+                            <h4>Corporate Professional</h4>
+                            <p>business vibes</p>
+                        </div>
+                        <div class="template-card" data-template="creative">
+                            <div class="template-preview creative-preview"></div>
+                            <h4>Creative Vibrant</h4>
+                            <p>wild & colorful</p>
+                        </div>
+                        <div class="template-card" data-template="elegant">
+                            <div class="template-preview elegant-preview"></div>
+                            <h4>Elegant Classic</h4>
+                            <p>classy & refined</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="nextBtn" class="btn btn-primary">
+                    devam bichhhh
+                </button>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <p>yapiyor suan</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/step1.js') }}"></script>
+</body>
+</html>
