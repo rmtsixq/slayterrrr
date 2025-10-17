@@ -408,6 +408,91 @@ def add_modern_content_slide(prs, colors, title_text, body_text, images):
 
 
 
+def add_split_content_slide(prs, colors, title_text, body_text, image):
+
+    """Add a split layout slide with left text (50%) and right image (50%)."""
+
+    blank_layout_index = 6 if len(prs.slide_layouts) > 6 else len(prs.slide_layouts) - 1
+    slide = prs.slides.add_slide(prs.slide_layouts[blank_layout_index])
+
+    # Title bar
+    title_bar_height = Inches(0.9)
+    title_bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(10), title_bar_height
+    )
+    title_bar.fill.solid()
+    title_bar.fill.fore_color.rgb = colors['primary']
+    title_bar.line.fill.background()
+
+    # Title text
+    title_box = slide.shapes.add_textbox(Inches(0.6), Inches(0.15), Inches(8.8), Inches(0.7))
+    tf = title_box.text_frame
+    tf.text = title_text
+    tf.paragraphs[0].font.size = Pt(28)
+    tf.paragraphs[0].font.bold = True
+    tf.paragraphs[0].font.color.rgb = colors['light']
+
+    # Content area
+    margin_left = Inches(0.6)
+    margin_top = Inches(1.2)
+    total_width = Inches(10) - margin_left * 2
+    half_width = total_width / 2
+    content_height = Inches(5.8)
+
+    # Left text box (50%)
+    left_box = slide.shapes.add_textbox(margin_left, margin_top, half_width, content_height)
+    left_tf = left_box.text_frame
+    left_tf.clear()
+
+    bullets = []
+    for part in (body_text or '').replace('\r', '\n').split('\n'):
+        for sentence in part.split('. '):
+            sentence = sentence.strip().strip('-').strip()
+            if sentence:
+                bullets.append(sentence if sentence.endswith('.') else sentence + '.')
+    if not bullets:
+        bullets = [body_text or '']
+
+    first = True
+    for b in bullets[:8]:
+        if first:
+            p = left_tf.paragraphs[0]
+            first = False
+        else:
+            p = left_tf.add_paragraph()
+            p.level = 0
+        p.text = b
+        p.font.size = Pt(18)
+        p.font.color.rgb = colors['dark']
+
+    # Right image box (50%)
+    img_left = margin_left + half_width
+    img_top = margin_top
+    img_height = content_height
+
+    path = image['filepath'] if isinstance(image, dict) else image
+    if os.path.exists(path):
+        pic = slide.shapes.add_picture(path, img_left, img_top, height=img_height)
+        try:
+            if pic.width > half_width:
+                scale = half_width / pic.width
+                pic.width = int(pic.width * scale)
+                pic.height = int(pic.height * scale)
+        except Exception:
+            pass
+        pic.line.color.rgb = colors['secondary']
+        pic.line.width = Pt(2)
+
+    # Accent divider
+    rect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(4.95), Inches(1.2), Inches(0.1), Inches(5.8))
+    rect.fill.solid()
+    rect.fill.fore_color.rgb = colors['accent']
+    rect.line.fill.background()
+
+    return slide
+
+
+
 def deterministic_seed_from_text(text: str) -> int:
 
     """Generate a stable seed from text for deterministic but varied images."""
@@ -421,7 +506,7 @@ def deterministic_seed_from_text(text: str) -> int:
 
 
 
-def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
+def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None, width: int = 1280, height: int = 720):
 
     """Try to generate an image with Gemini; fallback to a local placeholder.
 
@@ -549,7 +634,7 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
         if seed is None:
             seed = int(time.time() * 1000) % 2_000_000_000
         headers = {"User-Agent": "Mozilla/5.0"}
-        url = f"https://image.pollinations.ai/prompt/{quote_plus(prompt or 'modern presentation background')}?width=1280&height=720&seed={seed}"
+        url = f"https://image.pollinations.ai/prompt/{quote_plus(prompt or 'modern presentation background')}?width={int(width)}&height={int(height)}&seed={seed}"
         
         for attempt in range(3):
             try:
@@ -575,25 +660,25 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
 
     # Last resort: generate a better placeholder locally
 
-    img = Image.new('RGB', (1280, 720), color=(248, 249, 250))
+    img = Image.new('RGB', (int(width), int(height)), color=(248, 249, 250))
 
     draw = ImageDraw.Draw(img)
     
     # Create a modern gradient background
-    for y in range(720):
-        color_ratio = y / 720
+    for y in range(int(height)):
+        color_ratio = y / max(1, int(height))
         r = int(240 + (255 - 240) * color_ratio)
         g = int(242 + (250 - 242) * color_ratio)
         b = int(245 + (255 - 245) * color_ratio)
-        draw.line([(0, y), (1280, y)], fill=(r, g, b))
+        draw.line([(0, y), (int(width), y)], fill=(r, g, b))
     
     # Add subtle geometric elements
     draw.ellipse([100, 100, 300, 300], fill=(255, 255, 255, 30), outline=(200, 200, 200, 100))
     draw.ellipse([980, 400, 1180, 600], fill=(255, 255, 255, 20), outline=(200, 200, 200, 80))
     
     # Optional header bars without text to add structure
-    draw.rectangle([(0, 0), (1280, 80)], fill=(52, 58, 64))
-    draw.rectangle([(0, 80), (1280, 90)], fill=(108, 117, 125))
+    draw.rectangle([(0, 0), (int(width), min(80, int(height)*0.12))], fill=(52, 58, 64))
+    draw.rectangle([(0, min(80, int(height)*0.12)), (int(width), min(90, int(height)*0.125))], fill=(108, 117, 125))
     
     # Add centered content area
     content_text = (prompt or 'AI Generated Image').strip()[:60]
@@ -608,13 +693,13 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
     bbox = draw.textbbox((0, 0), content_text, font=font)
     w = bbox[2] - bbox[0]
     h = bbox[3] - bbox[1]
-    draw.text(((1280 - w) / 2, 200), content_text, fill=(52, 58, 64), font=font)
+    draw.text(((int(width) - w) / 2, 200), content_text, fill=(52, 58, 64), font=font)
     
     # Subtitle
     subtitle = "AI Generated Visual"
     bbox_sub = draw.textbbox((0, 0), subtitle, font=small_font)
     w_sub = bbox_sub[2] - bbox_sub[0]
-    draw.text(((1280 - w_sub) / 2, 280), subtitle, fill=(108, 117, 125), font=small_font)
+    draw.text(((int(width) - w_sub) / 2, 280), subtitle, fill=(108, 117, 125), font=small_font)
     
     # Add some decorative elements (no text)
     for i in range(5):
@@ -1402,31 +1487,39 @@ def generate_slides():
                 
                 base_prompt = " | ".join(image_prompt_parts)
 
+                # If we plan a split layout (50/50), generate a portrait-ish image 960x1080
+                target_w, target_h = 960, 1080
                 ai_img_path = generate_ai_image_to_path(
 
                     base_prompt,
 
                     app.config['UPLOAD_FOLDER'],
 
-                    seed=deterministic_seed_from_text(f"{slide_title}")
+                    seed=deterministic_seed_from_text(f"{slide_title}"),
+                    width=target_w,
+                    height=target_h
 
                 )
+                 
+                imgs = [{'filename': os.path.basename(ai_img_path), 'filepath': ai_img_path, 'width': target_w, 'height': target_h}]
 
-                imgs = [{'filename': os.path.basename(ai_img_path), 'filepath': ai_img_path}]
-
-            add_modern_content_slide(
-
-                prs,
-
-                colors,
-
-                slide_data.get('title', presentation_data['topic']),
-
-                slide_data.get('content', ''),
-
-                imgs
-
-            )
+            # Choose split layout when exactly one image is present; otherwise use modern content layout
+            if len(imgs) == 1:
+                add_split_content_slide(
+                    prs,
+                    colors,
+                    slide_data.get('title', presentation_data['topic']),
+                    slide_data.get('content', ''),
+                    imgs[0]
+                )
+            else:
+                add_modern_content_slide(
+                    prs,
+                    colors,
+                    slide_data.get('title', presentation_data['topic']),
+                    slide_data.get('content', ''),
+                    imgs
+                )
 
         
 
