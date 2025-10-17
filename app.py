@@ -634,11 +634,18 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None, wi
 
     # Try Pollinations as fallback with better error handling
     try:
-        print(f"Trying Pollinations with prompt: {prompt[:100]}...")
+        # Enforce no-text constraint for Pollinations
+        base_prompt = (prompt or 'modern presentation background').strip()
+        negative_suffix = " | no text, no words, no typography, no captions, no logos, no watermarks"
+        if 'no text' not in base_prompt.lower():
+            pollinations_prompt = base_prompt + negative_suffix
+        else:
+            pollinations_prompt = base_prompt
+        print(f"Trying Pollinations with prompt: {pollinations_prompt[:100]}...")
         if seed is None:
             seed = int(time.time() * 1000) % 2_000_000_000
         headers = {"User-Agent": "Mozilla/5.0"}
-        url = f"https://image.pollinations.ai/prompt/{quote_plus(prompt or 'modern presentation background')}?width={int(width)}&height={int(height)}&seed={seed}"
+        url = f"https://image.pollinations.ai/prompt/{quote_plus(pollinations_prompt)}?width={int(width)}&height={int(height)}&seed={seed}"
         
         for attempt in range(3):
             try:
@@ -1023,6 +1030,46 @@ def create_elegant_title(slide, topic, colors):
 
 
 
+def add_thanks_slide(prs, colors):
+
+    """Add a minimalist 'Thanks for listening' closing slide."""
+
+    blank_layout_index = 6 if len(prs.slide_layouts) > 6 else len(prs.slide_layouts) - 1
+    slide = prs.slides.add_slide(prs.slide_layouts[blank_layout_index])
+
+    # Dark background
+    background = slide.background
+    fill = background.fill
+    fill.solid()
+    fill.fore_color.rgb = colors['dark']
+
+    # Accent top bar
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(10), Inches(0.3))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = colors['accent']
+    bar.line.fill.background()
+
+    # Centered text (B1, simple)
+    box = slide.shapes.add_textbox(Inches(1.0), Inches(3.0), Inches(8.0), Inches(1.5))
+    tf = box.text_frame
+    tf.text = "Thanks for listening"
+    tf.paragraphs[0].font.size = Pt(44)
+    tf.paragraphs[0].font.bold = True
+    tf.paragraphs[0].font.color.rgb = colors['light']
+    tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+
+    # Optional subtext
+    sub = slide.shapes.add_textbox(Inches(2.5), Inches(4.2), Inches(5.0), Inches(0.8))
+    stf = sub.text_frame
+    stf.text = "Questions are welcome"
+    stf.paragraphs[0].font.size = Pt(20)
+    stf.paragraphs[0].font.color.rgb = colors['light']
+    stf.paragraphs[0].alignment = PP_ALIGN.CENTER
+
+    return slide
+
+
+
 @app.route('/')
 
 def index():
@@ -1093,7 +1140,7 @@ def start_presentation():
         - 3-8 words
         - No periods, no quotes
         - Return only the title
-        - Use English language
+        - Use English language at CEFR B1 level (simple vocabulary)
         - Make it engaging and professional
         """
         resp = model.generate_content(title_prompt)
@@ -1288,16 +1335,19 @@ def generate_slides():
         prompt += """
         
         Create a professional, modern, visually compelling PowerPoint presentation in ENGLISH.
+        Language level: CEFR B1 (simple words, short sentences, clear structure).
+        Avoid complex grammar and uncommon vocabulary.
         
         For each slide provide:
         1. A short, punchy, compelling title
-        2. A concise, informative body text (2–5 sentences)
+        2. A concise, informative body text (2–5 short sentences)
         3. How the images should support the message
         
         Style guidelines:
         - Modern and professional tone
         - Clear and easy to scan
         - Cohesive narrative flow
+        - Keep language B1 level throughout
         
         Return strictly in JSON:
         {
@@ -1539,6 +1589,9 @@ def generate_slides():
         filename = f"sunum_{timestamp}.pptx"
 
         filepath = os.path.join(app.config['OUTPUT_FOLDER'], filename)
+
+        # Add closing slide
+        add_thanks_slide(prs, colors)
 
         prs.save(filepath)
 
