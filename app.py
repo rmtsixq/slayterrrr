@@ -751,7 +751,7 @@ def create_title_slide(prs, topic, template_key, colors):
 
         bg_prompt,
 
-        app.config['UPLOAD_FOLDER'], seed=bg_seed
+        app.config['UPLOAD_FOLDER'], seed=bg_seed, width=1920, height=1080
     )
     # Apply 50% black overlay only for the title slide background to improve readability
     try:
@@ -770,7 +770,7 @@ def create_title_slide(prs, topic, template_key, colors):
 
     try:
 
-        slide.shapes.add_picture(bg_path, Inches(0), Inches(0), width=Inches(10), height=Inches(7.5))
+        slide.shapes.add_picture(bg_path, Inches(0), Inches(0), width=prs.slide_width, height=prs.slide_height)
 
     except Exception:
 
@@ -1380,6 +1380,9 @@ def generate_slides():
 
 
         prs = Presentation()
+        # Set slide size to 16:9 Full HD ratio (13.333in x 7.5in)
+        prs.slide_width = Inches(13.333)
+        prs.slide_height = Inches(7.5)
         
         
 
@@ -1571,6 +1574,9 @@ def create_powerpoint():
 
 
         prs = Presentation()
+        # Set slide size to 16:9 Full HD ratio (13.333in x 7.5in)
+        prs.slide_width = Inches(13.333)
+        prs.slide_height = Inches(7.5)
         
         
 
