@@ -408,7 +408,7 @@ def add_modern_content_slide(prs, colors, title_text, body_text, images):
 
 
 
-def add_split_content_slide(prs, colors, title_text, body_text, image):
+def add_split_content_slide(prs, colors, title_text, body_text, image, image_on_right: bool = True):
 
     """Add a split layout slide with left text (50%) and right image (50%)."""
 
@@ -439,10 +439,14 @@ def add_split_content_slide(prs, colors, title_text, body_text, image):
     half_width = total_width / 2
     content_height = Inches(5.8)
 
-    # Left text box (50%)
-    left_box = slide.shapes.add_textbox(margin_left, margin_top, half_width, content_height)
-    left_tf = left_box.text_frame
-    left_tf.clear()
+    # Compute positions based on which side the image should be
+    text_left_x = margin_left if image_on_right else margin_left + half_width
+    img_left_x = margin_left + half_width if image_on_right else margin_left
+
+    # Text box (50%)
+    text_box = slide.shapes.add_textbox(text_left_x, margin_top, half_width, content_height)
+    text_tf = text_box.text_frame
+    text_tf.clear()
 
     bullets = []
     for part in (body_text or '').replace('\r', '\n').split('\n'):
@@ -456,23 +460,22 @@ def add_split_content_slide(prs, colors, title_text, body_text, image):
     first = True
     for b in bullets[:8]:
         if first:
-            p = left_tf.paragraphs[0]
+            p = text_tf.paragraphs[0]
             first = False
         else:
-            p = left_tf.add_paragraph()
+            p = text_tf.add_paragraph()
             p.level = 0
         p.text = b
         p.font.size = Pt(18)
         p.font.color.rgb = colors['dark']
 
-    # Right image box (50%)
-    img_left = margin_left + half_width
+    # Image box (50%)
     img_top = margin_top
     img_height = content_height
 
     path = image['filepath'] if isinstance(image, dict) else image
     if os.path.exists(path):
-        pic = slide.shapes.add_picture(path, img_left, img_top, height=img_height)
+        pic = slide.shapes.add_picture(path, img_left_x, img_top, height=img_height)
         try:
             if pic.width > half_width:
                 scale = half_width / pic.width
@@ -483,8 +486,9 @@ def add_split_content_slide(prs, colors, title_text, body_text, image):
         pic.line.color.rgb = colors['secondary']
         pic.line.width = Pt(2)
 
-    # Accent divider
-    rect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(4.95), Inches(1.2), Inches(0.1), Inches(5.8))
+    # Accent divider between halves
+    divider_x = Inches(0.6) + half_width if image_on_right else Inches(0.6) + half_width
+    rect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, divider_x - Inches(0.05), Inches(1.2), Inches(0.1), Inches(5.8))
     rect.fill.solid()
     rect.fill.fore_color.rgb = colors['accent']
     rect.line.fill.background()
@@ -1505,12 +1509,15 @@ def generate_slides():
 
             # Choose split layout when exactly one image is present; otherwise use modern content layout
             if len(imgs) == 1:
+                # Alternate sides: even slides -> image right, odd slides -> image left
+                use_image_on_right = (i % 2 == 0)
                 add_split_content_slide(
                     prs,
                     colors,
                     slide_data.get('title', presentation_data['topic']),
                     slide_data.get('content', ''),
-                    imgs[0]
+                    imgs[0],
+                    image_on_right=use_image_on_right
                 )
             else:
                 add_modern_content_slide(
