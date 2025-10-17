@@ -591,7 +591,7 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
     draw.ellipse([100, 100, 300, 300], fill=(255, 255, 255, 30), outline=(200, 200, 200, 100))
     draw.ellipse([980, 400, 1180, 600], fill=(255, 255, 255, 20), outline=(200, 200, 200, 80))
     
-    # Add a modern header bar
+    # Optional header bars without text to add structure
     draw.rectangle([(0, 0), (1280, 80)], fill=(52, 58, 64))
     draw.rectangle([(0, 80), (1280, 90)], fill=(108, 117, 125))
     
@@ -616,7 +616,7 @@ def generate_ai_image_to_path(prompt, upload_folder, seed: int | None = None):
     w_sub = bbox_sub[2] - bbox_sub[0]
     draw.text(((1280 - w_sub) / 2, 280), subtitle, fill=(108, 117, 125), font=small_font)
     
-    # Add some decorative elements
+    # Add some decorative elements (no text)
     for i in range(5):
         x = 200 + i * 200
         y = 400 + i * 20
@@ -652,7 +652,7 @@ def create_title_slide(prs, topic, template_key, colors):
         "minimal white, use dark blues, grays, or subtle colors",
         "high-quality, professional appearance",
         "suitable for text overlay",
-        "no text, no words, no typography",
+        "no text, no words, no typography, no captions, no logos, no watermarks",
         "illustrative visual that conveys the topic concept"
     ]
     
@@ -1342,7 +1342,8 @@ def generate_slides():
                 f"Professional presentation image for: {user_topic}",
                 "modern, clean, business presentation style",
                 "high-quality, professional appearance",
-                "relevant to the presentation topic"
+                "relevant to the presentation topic",
+                "no text, no words, no typography, no captions, no logos, no watermarks"
             ]
             
             fallback_prompt = " | ".join(fallback_prompt_parts)
@@ -1395,7 +1396,7 @@ def generate_slides():
                     "suitable for corporate or educational use",
                     "avoid too much white background",
                     "use colors, gradients, or interesting backgrounds",
-                    "no text, no words, no typography",
+                    "no text, no words, no typography, no captions, no logos, no watermarks",
                     "illustrative rendering of the concept"
                 ])
                 
