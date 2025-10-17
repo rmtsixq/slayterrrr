@@ -1368,11 +1368,9 @@ def generate_slides():
                 # Create a more contextual and relevant image prompt
                 slide_title = slide_data.get('title', presentation_data['topic'])
                 slide_content = slide_data.get('content', '')
-                presentation_topic = presentation_data.get('user_topic', presentation_data['topic'])
                 
-                # Build a rich, contextual prompt for the image
+                # Build a rich, contextual prompt for the image - prioritize slide title
                 image_prompt_parts = [
-                    f"Presentation about: {presentation_topic}",
                     f"Slide title: {slide_title}",
                     f"Slide content: {slide_content[:150]}",
                 ]
@@ -1395,7 +1393,7 @@ def generate_slides():
 
                     app.config['UPLOAD_FOLDER'],
 
-                    seed=deterministic_seed_from_text(f"{slide_title}_{presentation_topic}")
+                    seed=deterministic_seed_from_text(f"{slide_title}")
 
                 )
 
