@@ -257,11 +257,11 @@ def add_modern_content_slide(prs, colors, title_text, body_text, images):
 
     margin_top = Inches(1.2)
 
-    column_gap = Inches(0.4)
+    column_gap = Inches(0.3)
 
     column_width = (Inches(10) - margin_left * 2 - column_gap) / 2
 
-    content_height = Inches(5.4)
+    content_height = Inches(5.8)
 
 
 
@@ -323,12 +323,12 @@ def add_modern_content_slide(prs, colors, title_text, body_text, images):
 
     if images:
 
-        gap = Inches(0.3)
+        gap = Inches(0.2)
 
         if len(images) == 1:
 
 
-            img_top = margin_top + Inches(0.4)
+            img_top = margin_top + Inches(0.2)
 
             img_height = content_height - Inches(0.0)
 
@@ -651,7 +651,9 @@ def create_title_slide(prs, topic, template_key, colors):
         "dark gradient or colorful abstract design",
         "minimal white, use dark blues, grays, or subtle colors",
         "high-quality, professional appearance",
-        "suitable for text overlay"
+        "suitable for text overlay",
+        "no text, no words, no typography",
+        "illustrative visual that conveys the topic concept"
     ]
     
     bg_prompt = " | ".join(bg_prompt_parts)
@@ -661,8 +663,18 @@ def create_title_slide(prs, topic, template_key, colors):
         bg_prompt,
 
         app.config['UPLOAD_FOLDER'], seed=bg_seed
-
     )
+    # Apply 50% black overlay only for the title slide background to improve readability
+    try:
+        if os.path.exists(bg_path):
+            overlayed_path = os.path.splitext(bg_path)[0] + "_dark.png"
+            with Image.open(bg_path).convert('RGBA') as base_img:
+                black_overlay = Image.new('RGBA', base_img.size, (0, 0, 0, int(255 * 0.5)))
+                composed = Image.alpha_composite(base_img, black_overlay)
+                composed.convert('RGB').save(overlayed_path)
+            bg_path = overlayed_path
+    except Exception:
+        pass
 
 
 
@@ -1375,14 +1387,16 @@ def generate_slides():
                     f"Slide content: {slide_content[:150]}",
                 ]
                 
-                # Add visual style guidance
+                # Add visual style guidance (no text on image)
                 image_prompt_parts.extend([
                     "professional business presentation style",
                     "clean, modern, high-quality",
                     "relevant to the content",
                     "suitable for corporate or educational use",
                     "avoid too much white background",
-                    "use colors, gradients, or interesting backgrounds"
+                    "use colors, gradients, or interesting backgrounds",
+                    "no text, no words, no typography",
+                    "illustrative rendering of the concept"
                 ])
                 
                 base_prompt = " | ".join(image_prompt_parts)
